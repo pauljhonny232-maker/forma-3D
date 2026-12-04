@@ -28,6 +28,13 @@
 <body>
 <div id="app"></div>
 <div id="status">Cargando horned_girl.glb…</div>
+<noscript>
+  <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center">
+    Este visor necesita JavaScript. Mientras tanto puedes abrir
+    <a href="./out/horned_girl_iso.png">el render 3/4</a> o descargar
+    <a href="./out/horned_girl.glb">el GLB</a>.
+  </div>
+</noscript>
 <div class="panel" hidden id="panel">
   <h1>Horned Girl</h1>
   <p>Modelo paramétrico Forma-Pipe · 111 piezas · GLB con materiales PBR.</p>
@@ -57,6 +64,11 @@ const app = document.getElementById("app");
 const statusEl = document.getElementById("status");
 const panel = document.getElementById("panel");
 
+if (!window.WebGLRenderingContext) {
+  statusEl.innerHTML = 'Tu navegador no soporta WebGL. Prueba <a style="color:#8fb0ff" href="./out/horned_girl_iso.png">el render 3/4</a> o descarga <a style="color:#8fb0ff" href="./out/horned_girl.glb">el GLB</a>.';
+  panel.hidden = true;
+  throw new Error('no webgl');
+}
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -114,7 +126,10 @@ new GLTFLoader().load(
     setView("hero");
   },
   undefined,
-  (err) => { statusEl.textContent = "No se pudo cargar el GLB: " + err.message; }
+  (err) => {
+    statusEl.innerHTML = 'No se pudo cargar el GLB (' + (err?.message ?? err) + '). ' +
+      'Puedes ver <a style="color:#8fb0ff" href="./out/horned_girl_iso.png">el render 3/4</a>.';
+  }
 );
 
 const views = {

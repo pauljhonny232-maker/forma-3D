@@ -9,6 +9,70 @@ externas, sin Blender): 111 piezas independientes, cada una watertight (`WT=ok N
 
 ![Vista 3/4](out/horned_girl_iso.png)
 
+## Cómo visualizarlo
+
+Hay cuatro formas, de la más rápida a la más "profesional":
+
+**1. Vista previa en vivo (visor three.js, sin instalar nada)**
+
+La vista previa de esta sesión ya está sirviendo la carpeta en el puerto **8000**:
+
+- Visor interactivo: `https://<tu-host-de-vista-previa>/viewer.html`
+- La raíz `/` redirige sola al visor.
+
+Si lo abres en local (o el servidor se detuvo), arráncalo tú:
+
+```bash
+cd examples/horned_girl
+python3 -m http.server 8000 --bind 0.0.0.0
+# abre http://localhost:8000/
+```
+
+El visor trae three.js incluido en `vendor/`, así que **no necesita internet ni CDN**.
+Controles: arrastrar = orbitar, rueda = zoom, y botones para 3/4, frente, perfil,
+espalda, primer plano del rostro y rotación automática.
+
+**2. Renders estáticos (no requieren servidor ni WebGL)**
+
+Solo abre los PNG de `out/`:
+
+| Vista | Archivo |
+|---|---|
+| 3/4 | `out/horned_girl_iso.png` |
+| Frente | `out/horned_girl_front.png` |
+| Perfil derecho / izquierdo | `out/horned_girl_right.png`, `out/horned_girl_left.png` |
+| Espalda | `out/horned_girl_back.png` |
+| Planta | `out/horned_girl_top.png` |
+| Hoja 2×2 (F/R/T/ISO) | `out/horned_girl_quad.png` |
+| Composición 3/4 + frente | `out/horned_girl_hero.png` |
+| Plano técnico vectorial | `out/horned_girl.svg` |
+
+**3. Abrir el GLB en un visor 3D de escritorio**
+
+`out/horned_girl.glb` es glTF 2.0 estándar con materiales PBR y 111 nodos, así que abre
+en cualquiera de estos:
+
+- **Windows**: visor 3D integrado (doble clic) o Blender.
+- **macOS**: Vista Previa / Safari (arrastrar el archivo), o Blender.
+- **Multiplataforma**: [Blender](https://www.blender.org) (Archivo → Importar → glTF 2.0),
+  [gltf-viewer](https://gltf-viewer.donmccurdy.com/) arrastrando el GLB,
+  [Three.js editor](https://threejs.org/editor/), Windows 3D Viewer, o Godot/Unity/Unreal.
+
+En Blender verás cada pieza como objeto separado (`head`, `haircap`, `hornL`, `skirt`,
+`bootL_shaft`, …), listo para ocultar, mover o re-texturizar.
+
+**4. En el móvil**
+
+Descarga el GLB y ábrelo con la app **"3D Viewer"** (Android) o **Reality Composer / Visor
+de AR** (iOS); también funciona subiéndolo a [Sketchfab](https://sketchfab.com) o
+[model-viewer](https://modelviewer.dev/editor/).
+
+> **Google Drive**: no puedo subir archivos a tu Drive desde aquí (no hay herramienta de
+> escritura habilitada), pero si quieres compartirlo, sube `out/horned_girl.glb` a Drive y
+> ábrelo con la app de Drive → "Abrir con" → visor 3D, o pega el enlace en
+> [model-viewer](https://modelviewer.dev/editor/). Dime si prefieres que prepare un
+> paquete `.zip` con GLB + renders listo para subir.
+
 ## Archivos
 
 | Archivo | Contenido |
