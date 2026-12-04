@@ -1,4 +1,4 @@
-// iteration helper: node check.mjs <outdir> <view,view> <files...>
+// iteration helper: node check.mjs <outdir> <views> <files...>
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadForma } from "../../lib/index.mjs";
