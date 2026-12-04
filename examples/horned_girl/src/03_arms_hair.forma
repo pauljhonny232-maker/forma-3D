@@ -1,0 +1,125 @@
+# ============================================================
+#  Horned Girl — 03 · Arms, hands, long twin-side hair locks
+#  Z-up, metres, faces -Y
+# ============================================================
+
+def ell(n, rx, ry) = [(rx*cos(2*pi*i/n), ry*sin(2*pi*i/n)) for i in range(n)]
+def darc(n, cx, cy, rx, ry, a0, a1) = [(cx + rx*cos((a0 + (a1-a0)*i/(n-1))*pi/180), cy + ry*sin((a0 + (a1-a0)*i/(n-1))*pi/180)) for i in range(n)]
+def darc(n, cx, cy, rx, ry, a0, a1) = [(cx + rx*cos((a0 + (a1-a0)*i/(n-1))*pi/180), cy + ry*sin((a0 + (a1-a0)*i/(n-1))*pi/180)) for i in range(n)]
+def ring(n, cx, cy, rx, ry) = [(cx + rx*cos(2*pi*i/n), cy + ry*sin(2*pi*i/n)) for i in range(n)]
+
+skin   = (0.995, 0.885, 0.835)
+hair_c = (0.93, 0.94, 0.975)
+coat_c = (0.74, 0.62, 0.49)
+sweat_c= (0.94, 0.92, 0.88)
+
+# ---- ARM helper: tapered limb swept along a bezier -------
+def limb(p0, p1, p2, p3, r0, r1, name, col, rad) = sweep([(r0*cos(2*pi*i/16), r0*sin(2*pi*i/16)) for i in range(16)], bezier([p0, p1, p2, p3], segs=radi(rad)), scale_end=r1/r0) | smooth(40) | mat(name, color=col, roughness=0.7)
+def radi(rad) = rad
+
+# ---- RIGHT ARM (character's right, -X side): raised to head
+armR_sleeve = limb((-0.130, 0.000, 1.244), (-0.170, 0.004, 1.206), (-0.192, 0.008, 1.180), (-0.200, 0.012, 1.170), 0.042, 0.034, "sleeve_r", coat_c, 16)
+armR_fore   = limb((-0.199, 0.012, 1.172), (-0.196, 0.004, 1.268), (-0.178, -0.016, 1.378), (-0.156, -0.042, 1.456), 0.027, 0.022, "forearm_r", skin, 22)
+# hand resting at the temple: palm + fingers + thumb
+handR = loft([
+  (1.448, [( -0.158 + 0.019*cos(2*pi*i/14), -0.052 + 0.014*sin(2*pi*i/14)) for i in range(14)]),
+  (1.466, [( -0.156 + 0.023*cos(2*pi*i/14), -0.050 + 0.017*sin(2*pi*i/14)) for i in range(14)]),
+  (1.486, [( -0.150 + 0.022*cos(2*pi*i/14), -0.046 + 0.016*sin(2*pi*i/14)) for i in range(14)])
+], segs=14) | smooth(40) | mat("hand_r", color=skin, roughness=0.55)
+def finger(x0, y0, z0, x1, y1, z1, r0, name) = sweep([(r0*cos(2*pi*i/8), r0*sin(2*pi*i/8)) for i in range(8)], bezier([(x0, y0, z0), ((x0+x1)/2, (y0+y1)/2 - 0.006, (z0+z1)/2), (x1, y1, z1)], segs=10), scale_end=0.72) | smooth(40) | mat(name, color=skin, roughness=0.55)
+fingR1 = finger(-0.168, -0.056, 1.484, -0.174, -0.040, 1.518, 0.0072, "finger_r1")
+fingR2 = finger(-0.154, -0.060, 1.486, -0.160, -0.044, 1.520, 0.0072, "finger_r2")
+fingR3 = finger(-0.140, -0.058, 1.486, -0.146, -0.042, 1.518, 0.0068, "finger_r3")
+fingR4 = finger(-0.128, -0.052, 1.482, -0.132, -0.038, 1.510, 0.0060, "finger_r4")
+thumbR = finger(-0.136, -0.042, 1.462, -0.140, -0.026, 1.446, 0.0075, "thumb_r")
+
+# ---- LEFT ARM (+X side): hangs down, holds paper bag
+armL_sleeve = limb((0.132, 0.000, 1.242), (0.158, -0.004, 1.168), (0.150, -0.008, 1.078), (0.138, -0.016, 0.982), 0.044, 0.035, "sleeve_l", coat_c, 24)
+armL_fore   = limb((0.136, -0.018, 0.984), (0.134, -0.026, 0.962), (0.132, -0.034, 0.942), (0.130, -0.040, 0.928), 0.024, 0.021, "forearm_l", skin, 12)
+handL = sphere(1.0) | scale(0.026, 0.024, 0.030) | move(0.129, -0.046, 0.920) | smooth(45) | mat("hand_l", color=skin, roughness=0.55)
+
+# ---- COAT -------------------------------------------------
+# body of the camel coat: open front, sits over the sweater
+_coatcut = box(0.155, 0.30, 0.50) | move(0, -0.140, 1.10) | bevel(vertical, 0.03, segs=3)
+coat = loft([
+  (0.980, ring(44, 0, 0.004, 0.128, 0.096)),
+  (1.060, ring(44, 0, 0.004, 0.135, 0.098)),
+  (1.140, ring(44, 0, 0.002, 0.150, 0.101)),
+  (1.200, ring(44, 0, 0.000, 0.160, 0.100)),
+  (1.246, ring(44, 0, 0.000, 0.156, 0.094)),
+  (1.276, ring(44, 0, 0.000, 0.124, 0.082))
+], segs=44) | cut(_coatcut) | smooth(40) | mat("coat", color=coat_c, roughness=0.8)
+
+# rolled front edges of the coat + buttons
+def coatEdge(x, name) = loft([
+  (0.975, [(x + 0.014*cos(2*pi*i/12), -0.058 + 0.020*sin(2*pi*i/12)) for i in range(12)]),
+  (1.070, [(x + 0.015*cos(2*pi*i/12), -0.062 + 0.022*sin(2*pi*i/12)) for i in range(12)]),
+  (1.160, [(x + 0.015*cos(2*pi*i/12), -0.064 + 0.022*sin(2*pi*i/12)) for i in range(12)]),
+  (1.235, [(x + 0.013*cos(2*pi*i/12), -0.058 + 0.019*sin(2*pi*i/12)) for i in range(12)])
+], segs=12) | smooth(40) | mat(name, color=(0.78, 0.66, 0.52), roughness=0.8)
+
+coatEdgeL = coatEdge(0.082, "coat_edge_l")
+coatEdgeR = coatEdge(-0.082, "coat_edge_r")
+
+# collar band standing up at the back of the neck
+collarBand = loft([
+  (1.246, darc(26, 0, 0.010, 0.070, 0.062, 20, 160)),
+  (1.286, darc(26, 0, 0.012, 0.074, 0.066, 20, 160)),
+  (1.300, darc(26, 0, 0.014, 0.066, 0.058, 20, 160))
+], segs=26) | smooth(40) | mat("coat_collar", color=(0.76, 0.64, 0.51), roughness=0.8)
+
+button1 = cyl(0.0075, 0.006, segs=16, axis=y) | move(0.062, -0.096, 1.130) | mat("button1", color=(0.42, 0.32, 0.24), roughness=0.5)
+button2 = cyl(0.0075, 0.006, segs=16, axis=y) | move(0.062, -0.100, 1.056) | mat("button2", color=(0.42, 0.32, 0.24), roughness=0.5)
+
+# ---- LONG HAIR: back sheet + side locks -------------------
+def strand(p0, p1, p2, p3, r0, r1, name, seg) = sweep([(r0*cos(2*pi*i/12), 0.42*r0*sin(2*pi*i/12)) for i in range(12)], bezier([p0, p1, p2, p3], segs=seg), scale_end=r1/r0) | smooth(40) | mat(name, color=hair_c, roughness=0.42)
+
+# main back mass: a crescent curtain of hair behind the head/shoulders
+backhair = loft([
+  (0.840, darc(33, 0, 0.020, 0.150, 0.086, 25, 155)),
+  (0.980, darc(33, 0, 0.020, 0.170, 0.100, 25, 155)),
+  (1.120, darc(33, 0, 0.020, 0.176, 0.106, 25, 155)),
+  (1.260, darc(33, 0, 0.020, 0.164, 0.100, 25, 155)),
+  (1.360, darc(33, 0, 0.020, 0.140, 0.086, 25, 155)),
+  (1.410, darc(33, 0, 0.020, 0.108, 0.070, 25, 155))
+], segs=33) | smooth(40) | mat("hair_back", color=hair_c, roughness=0.42)
+
+# inner layer for volume, slightly deeper
+backhair2 = loft([
+  (0.900, darc(27, 0, 0.040, 0.120, 0.070, 40, 140)),
+  (1.060, darc(27, 0, 0.040, 0.140, 0.082, 40, 140)),
+  (1.200, darc(27, 0, 0.040, 0.146, 0.086, 40, 140)),
+  (1.310, darc(27, 0, 0.040, 0.134, 0.080, 40, 140))
+], segs=27) | smooth(40) | mat("hair_back2", color=(0.87, 0.88, 0.93), roughness=0.42)
+
+# loose strands over the back curtain for texture
+# side locks framing the face, falling in front of the shoulders
+lockL1 = strand((0.106, -0.020, 1.556), (0.148, -0.044, 1.430), (0.158, -0.032, 1.250), (0.140, -0.016, 1.062), 0.027, 0.006, "lock_l1", 30)
+lockR1 = strand((-0.106, -0.020, 1.556), (-0.150, -0.048, 1.430), (-0.160, -0.036, 1.250), (-0.142, -0.018, 1.062), 0.027, 0.006, "lock_r1", 30)
+lockL2 = strand((0.112, 0.030, 1.552), (0.158, 0.036, 1.400), (0.172, 0.050, 1.200), (0.156, 0.056, 0.980), 0.027, 0.007, "lock_l2", 32)
+lockR2 = strand((-0.112, 0.030, 1.552), (-0.158, 0.036, 1.400), (-0.172, 0.050, 1.200), (-0.156, 0.056, 0.980), 0.027, 0.007, "lock_r2", 32)
+lockL3 = strand((0.108, 0.076, 1.540), (0.152, 0.096, 1.390), (0.170, 0.090, 1.200), (0.150, 0.074, 0.990), 0.026, 0.006, "lock_l3", 32)
+lockR3 = strand((-0.108, 0.076, 1.540), (-0.152, 0.096, 1.390), (-0.170, 0.090, 1.200), (-0.150, 0.074, 0.990), 0.026, 0.006, "lock_r3", 32)
+
+# solid fringe plate under the strands so the forehead reads as a full bang
+fringePlate = loft([
+  (1.560, darc(30, 0, 0.004, 0.093, 0.100, 200, 340)),
+  (1.578, darc(30, 0, 0.004, 0.086, 0.095, 200, 340)),
+  (1.596, darc(30, 0, 0.004, 0.068, 0.080, 200, 340))
+], segs=30) | smooth(40) | mat("fringe", color=hair_c, roughness=0.42)
+
+# bangs: a full pointed fringe across the forehead
+def bang(x0, x1, y0, y1, zt, zb, w, name) = sweep([(w*cos(2*pi*i/10), 0.40*w*sin(2*pi*i/10)) for i in range(10)], bezier([(x0, y0, zt), (x0 + (x1-x0)*0.30, y0 - 0.012, zt - 0.020), (x1, y1, zb + 0.024), (x1*1.05, y1 + 0.006, zb)], segs=16), scale_end=0.08) | smooth(40) | mat(name, color=hair_c, roughness=0.42)
+
+bang1 = bang(-0.100, -0.110, -0.042, -0.050, 1.572, 1.520, 0.019, "bang1")
+bang2 = bang(-0.080, -0.092, -0.058, -0.070, 1.582, 1.502, 0.020, "bang2")
+bang3 = bang(-0.056, -0.066, -0.070, -0.084, 1.590, 1.492, 0.021, "bang3")
+bang4 = bang(-0.030, -0.036, -0.078, -0.090, 1.592, 1.498, 0.021, "bang4")
+bang5 = bang(-0.002,  0.004, -0.080, -0.092, 1.592, 1.506, 0.020, "bang5")
+bang6 = bang( 0.026,  0.034, -0.078, -0.090, 1.590, 1.496, 0.021, "bang6")
+bang7 = bang( 0.052,  0.062, -0.070, -0.082, 1.590, 1.492, 0.021, "bang7")
+bang8 = bang( 0.078,  0.090, -0.058, -0.068, 1.582, 1.504, 0.020, "bang8")
+bang9 = bang( 0.100,  0.112, -0.042, -0.048, 1.572, 1.524, 0.019, "bang9")
+
+ahoge = sweep([(0.006*cos(2*pi*i/8), 0.006*sin(2*pi*i/8)) for i in range(8)], bezier([(0.006, 0.012, 1.606), (0.020, 0.030, 1.652), (0.046, 0.008, 1.668), (0.058, -0.024, 1.650)], segs=16), scale_end=0.15) | smooth(45) | mat("ahoge", color=hair_c, roughness=0.42)
+
